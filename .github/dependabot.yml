@@ -16,3 +16,7 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
+        # Major-version bumps stay out of the group and arrive as their own PRs.
+        update-types:
+          - "minor"
+          - "patch"
