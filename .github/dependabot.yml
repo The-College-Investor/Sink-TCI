@@ -1,0 +1,18 @@
+version: 2
+updates:
+  # Security updates only, grouped into one PR per ecosystem.
+  # open-pull-requests-limit 0 turns off routine version-update PRs;
+  # security updates are not affected by that limit.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Los_Angeles"
+    open-pull-requests-limit: 0
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
