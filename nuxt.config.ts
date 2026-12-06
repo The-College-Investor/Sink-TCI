@@ -69,4 +69,9 @@ export default defineNuxtConfig({
       standalone: false,
     },
   },
+
+  shadcn: {
+    prefix: '',
+    componentDir: './components/ui',
+  },
 })

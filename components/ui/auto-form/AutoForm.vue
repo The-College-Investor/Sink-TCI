@@ -1,12 +1,12 @@
 <script setup lang="ts" generic="T extends ZodObjectOrWrapped">
 import { computed, toRefs } from 'vue'
-import type { ZodAny, z } from 'zod'
-import { toTypedSchema } from '@vee-validate/zod'
+import type { ZodType, z } from 'zod'
 import type { FormContext, GenericObject } from 'vee-validate'
-import { type ZodObjectOrWrapped, getBaseSchema, getBaseType, getDefaultValueInZodStack, getObjectFormSchema } from './utils'
+import { type ZodObjectOrWrapped, getBaseSchema, getBaseType, getDefaultValueInZodStack, getEnumOptions, getObjectFormSchema, getZodTypeName } from './utils'
 import type { Config, ConfigItem, Dependency, Shape } from './interface'
 import AutoFormField from './AutoFormField.vue'
 import { provideDependencies } from './dependencies'
+import { toTypedSchema } from './typed-schema'
 import { Form } from '@/components/ui/form'
 
 const props = defineProps<{
@@ -29,17 +29,15 @@ const shapes = computed(() => {
   const baseSchema = getObjectFormSchema(props.schema)
   const shape = baseSchema.shape
   Object.keys(shape).forEach((name) => {
-    const item = shape[name] as ZodAny
-    const baseItem = getBaseSchema(item) as ZodAny
-    let options = (baseItem && 'values' in baseItem._def) ? baseItem._def.values as string[] : undefined
-    if (!Array.isArray(options) && typeof options === 'object')
-      options = Object.values(options)
+    const item = shape[name] as ZodType
+    const baseItem = getBaseSchema(item) as ZodType
+    const options = getEnumOptions(baseItem)
 
     val[name as keyof T] = {
       type: getBaseType(item),
       default: getDefaultValueInZodStack(item),
       options,
-      required: !['ZodOptional', 'ZodNullable'].includes(item._def.typeName),
+      required: !['ZodOptional', 'ZodNullable'].includes(getZodTypeName(item)),
       schema: baseItem,
     }
   })
