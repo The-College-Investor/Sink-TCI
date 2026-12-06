@@ -1,10 +1,10 @@
 <script setup lang="ts" generic="T extends z.ZodAny">
-import * as z from 'zod'
+import type * as z from 'zod'
 import { computed, provide } from 'vue'
 import { PlusIcon, TrashIcon } from 'lucide-vue-next'
 import { FieldArray, FieldContextKey, useField } from 'vee-validate'
 import type { Config, ConfigItem } from './interface'
-import { beautifyObjectName, getBaseType } from './utils'
+import { beautifyObjectName, getBaseSchema, getBaseType, getZodTypeName } from './utils'
 import AutoFormField from './AutoFormField.vue'
 import AutoFormLabel from './AutoFormLabel.vue'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -20,28 +20,15 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-function isZodArray(
-  item: z.ZodArray<any> | z.ZodDefault<any>,
-): item is z.ZodArray<any> {
-  return item instanceof z.ZodArray
-}
-
-function isZodDefault(
-  item: z.ZodArray<any> | z.ZodDefault<any>,
-): item is z.ZodDefault<any> {
-  return item instanceof z.ZodDefault
-}
-
 const itemShape = computed(() => {
   if (!props.schema)
     return
 
-  const schema: z.ZodAny = isZodArray(props.schema)
-    ? props.schema._def.type
-    : isZodDefault(props.schema)
-    // @ts-expect-error missing schema
-      ? props.schema._def.innerType._def.type
-      : null
+  // Unwrap default/optional wrappers to reach the array, then take its element schema.
+  const arraySchema = getBaseSchema(props.schema) as z.ZodArray<T> | null
+  const schema = arraySchema && getZodTypeName(arraySchema) === 'ZodArray'
+    ? arraySchema.element as T
+    : null
 
   return {
     type: getBaseType(schema),

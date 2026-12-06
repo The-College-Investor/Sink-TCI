@@ -1,4 +1,5 @@
 export { getObjectFormSchema, getBaseSchema, getBaseType } from './utils'
+export { toTypedSchema } from './typed-schema'
 export type { Config, ConfigItem, FieldProps } from './interface'
 
 export { default as AutoForm } from './AutoForm.vue'

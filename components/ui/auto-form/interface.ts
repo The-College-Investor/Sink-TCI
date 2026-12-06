@@ -1,5 +1,5 @@
 import type { Component, InputHTMLAttributes } from 'vue'
-import type { ZodAny, z } from 'zod'
+import type { ZodType, z } from 'zod'
 import type { INPUT_COMPONENTS } from './constant'
 
 export interface FieldProps {
@@ -15,7 +15,7 @@ export interface Shape {
   default?: any
   required?: boolean
   options?: string[]
-  schema?: ZodAny
+  schema?: ZodType | null
 }
 
 export interface ConfigItem {
